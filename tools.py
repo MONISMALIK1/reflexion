@@ -123,8 +123,12 @@ _SAFE_NAMES = {"abs": abs, "round": round, "sqrt": math.sqrt, "pi": math.pi, "e"
 
 def _eval_node(node: ast.AST) -> float:
     if isinstance(node, ast.Constant):
+        # Reject bool (a subclass of int) and keep int/float native, so that
+        # functions needing an int argument (e.g. round(x, 2)) still work.
+        if isinstance(node.value, bool):
+            raise ValueError(f"Unsupported constant: {node.value!r}")
         if isinstance(node.value, (int, float)):
-            return float(node.value)
+            return node.value
         raise ValueError(f"Unsupported constant: {node.value!r}")
     if isinstance(node, ast.Name):
         if node.id in _SAFE_NAMES and not callable(_SAFE_NAMES[node.id]):
@@ -150,7 +154,10 @@ def _eval_node(node: ast.AST) -> float:
 
 
 def _calculate(expr: str) -> str:
-    expr = expr.strip().rstrip("=").strip().replace(",", "")
+    expr = expr.strip().rstrip("=").strip()
+    # Strip thousands separators ("1,000" -> "1000") but keep commas that
+    # separate function arguments, e.g. round(3.14159, 2).
+    expr = re.sub(r"(?<=\d),(?=\d)", "", expr)
     try:
         tree = ast.parse(expr, mode="eval")
         result = _eval_node(tree.body)
