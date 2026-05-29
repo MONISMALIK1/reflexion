@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reflexion"
+version = "0.1.0"
+description = "Reflexion: Language Agents with Verbal Reinforcement Learning (Shinn et al., NeurIPS 2023)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = []   # zero third-party deps — pure stdlib + OpenRouter HTTP
+
+[project.scripts]
+reflexion = "reflexion.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["reflexion*"]
