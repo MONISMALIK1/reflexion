@@ -17,3 +17,6 @@ reflexion = "reflexion.__main__:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["reflexion*"]
+
+[tool.setuptools.package-data]
+reflexion = ["py.typed"]
